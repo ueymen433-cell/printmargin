@@ -1,0 +1,12 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const P=require('../engine.js');
+const base=Object.fromEntries(Object.keys(P.fields).map(k=>[k,k==='quantity'||k==='fxRate'?1:0]));
+test('basic revenue and production',()=>{const x=P.calculate({...base,price:35,unitCost:12,supplierShipping:8});assert.equal(x.profit,15);assert.equal(x.cost,20)});
+test('multi-item order, percent discount, shipping and tax',()=>{const x=P.calculate({...base,price:20,quantity:2,discount:10,chargedShipping:5,taxCollected:4,unitCost:5,supplierShipping:6,transactionRate:5,paymentRate:3,paymentFixed:.25,listingFee:.2});assert.equal(x.revenue,41);assert.equal(x.parts.payment,1.6);assert.equal(x.parts.listing,.4);assert.equal(x.profit,20.95)});
+test('FX applied to supplier costs only',()=>{const x=P.calculate({...base,price:80,quantity:2,unitCost:10,supplierShipping:3,fxRate:2,otherFixed:5});assert.equal(x.parts.production,40);assert.equal(x.parts.fulfillment,6);assert.equal(x.parts.other,5)});
+test('zero revenue and losses',()=>{const x=P.calculate({...base,price:0,unitCost:12});assert.equal(x.profit,-12);assert.equal(x.margin,null)});
+test('break-even and target with no fees',()=>{assert.equal(P.minimumPrice({...base,unitCost:12}),12);assert.equal(P.minimumPrice({...base,unitCost:12},20),15)});
+test('discount, fees, tax and price target round-trip',()=>{let a={...base,quantity:2,unitCost:10,supplierShipping:6,chargedShipping:4,discount:10,paymentRate:3,transactionRate:6,adRate:5,paymentFixed:.3,listingFee:.2,taxCollected:3};const p=P.minimumPrice(a,20);const x=P.calculate({...a,price:p});assert.ok(x.profit>=x.revenue*.2-1e-9);assert.ok(p>0)});
+test('unreachable target and free item discount',()=>{assert.equal(P.minimumPrice({...base,transactionRate:75},25),null);assert.equal(P.minimumPrice({...base,discount:100}),null)});
+test('validates numeric inputs and quantity',()=>{for(const a of [{quantity:0},{quantity:1.2},{price:-1},{fxRate:0},{adRate:101},{price:NaN}])assert.throws(()=>P.calculate({...base,...a}))});
+test('CSV escapes commas, quotations and spreadsheet formulas',()=>{const q=String.fromCharCode(34);const x=P.exportCSV([{name:'=SUM(1,2)',currency:'USD',input:{...base,price:10}}]);assert.ok(x.includes(q+"'=SUM(1,2)"+q));assert.ok(x.includes('estimatedProfit'));const y=P.exportCSV([{name:'Tee, "Black"',currency:'USD',input:{...base,price:10}}]);assert.ok(y.includes('"Tee, ""Black"""'))});
