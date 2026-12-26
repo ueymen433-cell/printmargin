@@ -1,0 +1,4 @@
+name,currency,price,unitCost,supplierShipping,monthlyOrders,returnRate,adRate,overhead
+"Sample tee, standard",USD,30,11,5,40,3,0,20
+Sample tee promoted,USD,34,11,5,55,3,12,20
+Sample mug,USD,22,7,6,25,2,0,10

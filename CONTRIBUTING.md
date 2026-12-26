@@ -10,4 +10,6 @@ Thanks for helping independent sellers make better decisions.
 
 Do not commit personal customer records, private shop data, marketplace credentials, API keys or payment information. Do not introduce telemetry or proprietary dependencies without prior discussion.
 
-Potential next improvements: fee-rule editor with configurable fee bases, localization, CSV import with a safe schema, zero- and three-decimal currencies, refund and expense tracking, and accessibility testing.
+For changes to fees, link the official policy, record the access date and test local fixed amounts and percentage bases. Keep runtime assets offline. Use fictional data only.
+
+For UI changes, check keyboard navigation and small screens. In an environment with Python Playwright and its Chromium installed, run `python tests/browser.py` from the project root. This opens index.html offline at three widths, exercises sales currency and fees, imports the sample, checks persistence and round-trips the download. Verify invalid files leave the table intact.
